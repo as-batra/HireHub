@@ -1,0 +1,70 @@
+import React, { useContext, useEffect, useState } from "react";
+import axios from "axios";
+import { Link, Navigate } from "react-router-dom";
+import { Context } from "../../main";
+
+const Jobs = () => {
+  const [jobs, setJobs] = useState([]);
+  const [search, setSearch] = useState("");
+  const { isAuthorized } = useContext(Context);
+  useEffect(() => {
+    try {
+      axios
+        .get(`${import.meta.env.VITE_API_URL}/job/getall`, {
+          withCredentials: true,
+        })
+        .then((res) => {
+          setJobs(res.data);
+        });
+    } catch (error) {
+      console.log(error);
+    }
+  }, []);
+  if (!isAuthorized) {
+    return <Navigate to="/login" />;
+  }
+
+  return (
+    <section className="jobs page">
+      <div className="container">
+        <h1>ALL AVAILABLE JOBS</h1>
+        <input
+          type="text"
+          placeholder="Search by title or city..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          style={{
+            padding: "10px 16px",
+            fontSize: "1rem",
+            border: "1.5px solid #e2e8f0",
+            borderRadius: "8px",
+            width: "100%",
+            maxWidth: "420px",
+            outline: "none",
+          }}
+        />
+        <div className="banner">
+          {jobs.jobs &&
+            jobs.jobs
+              .filter(
+                (j) =>
+                  j.title.toLowerCase().includes(search.toLowerCase()) ||
+                  j.city.toLowerCase().includes(search.toLowerCase())
+              )
+              .map((element) => {
+              return (
+                <div className="card" key={element._id}>
+                  <p>{element.title}</p>
+                  <p>{element.category}</p>
+                  <p>{element.country}</p>
+                  <Link to={`/job/${element._id}`}>Job Details</Link>
+                </div>
+              );
+            })}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default Jobs;
